@@ -1,0 +1,28 @@
+# Single Netlify site: builds the client (static) and bundles the server
+# as a serverless function. The client calls /api on the same origin.
+
+[build]
+  command = "cd server && npm install && cd ../client && npm install && npm run build"
+  publish = "client/dist"
+  functions = "server/netlify/functions"
+
+[build.environment]
+  # Baked into the client bundle at build time so it calls the function
+  # on the same origin (no CORS, no separate server URL).
+  VITE_SERVER_URL = "/api"
+
+[functions]
+  node_bundler = "esbuild"
+
+# Route /api requests to the Express app running as a function.
+[[redirects]]
+  from = "/api"
+  to = "/.netlify/functions/api"
+  status = 200
+  force = true
+
+[[redirects]]
+  from = "/api/*"
+  to = "/.netlify/functions/api/:splat"
+  status = 200
+  force = true

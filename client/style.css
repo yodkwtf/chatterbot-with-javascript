@@ -1,10 +1,27 @@
-@import url('https://fonts.googleapis.com/css2?family=Poppins&display=swap');
+@import url('https://fonts.googleapis.com/css2?family=Poppins:wght@400;500;600&display=swap');
+
+:root {
+  --bg: #0d0d0d;
+  --surface: #141414;
+  --surface-bot: #1b1b1b;
+  --border: rgba(255, 255, 255, 0.08);
+  --text: #ececec;
+  --text-muted: #a8a8a8;
+  --accent: #10a37f;
+  --accent-soft: rgba(16, 163, 127, 0.25);
+  --user: #5436da;
+}
 
 * {
   margin: 0;
   padding: 0;
   box-sizing: border-box;
   font-family: 'Poppins', sans-serif;
+}
+
+::selection {
+  background: var(--accent-soft);
+  color: #fff;
 }
 
 body {
@@ -14,7 +31,9 @@ body {
 #app {
   width: 100vw;
   height: 100vh;
-  background: #111;
+  background:
+    radial-gradient(1200px 600px at 50% -10%, rgba(16, 163, 127, 0.08), transparent 70%),
+    var(--bg);
 
   display: flex;
   flex-direction: column;
@@ -23,27 +42,32 @@ body {
 }
 
 header {
-  width: 90%;
-  max-width: 1280px;
-  margin: 0 auto;
+  width: 100%;
   text-align: center;
-  padding: 1rem 0;
-  border-bottom: 1px solid #fff;
+  padding: 1.1rem 0 0.9rem;
+  border-bottom: 1px solid var(--border);
+  background: rgba(13, 13, 13, 0.75);
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  position: sticky;
+  top: 0;
+  z-index: 5;
 }
 
 header h2 {
   text-align: center;
-  color: #fff;
+  color: var(--text);
   text-transform: capitalize;
+  font-weight: 500;
   margin-top: 0.5rem;
 }
 header h2 span {
-  color: #10a37f;
-  text-shadow: 2px 1px 2px #000;
+  color: var(--accent);
+  font-weight: 600;
 }
 
 header img {
-  max-width: 10rem;
+  max-width: 9rem;
   border-radius: 50%;
 }
 
@@ -51,62 +75,79 @@ header img {
   flex: 1;
   width: 100%;
   height: 100%;
-  overflow-y: scroll;
+  overflow-y: auto;
 
   display: flex;
   flex-direction: column;
-  gap: 10px;
-
-  -ms-overflow-style: none;
-  scrollbar-width: none;
+  gap: 2px;
 
   padding-bottom: 20px;
   scroll-behavior: smooth;
-}
-
-#chat-container::-webkit-scrollbar-track {
-  -webkit-box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
-  border-radius: 10px;
-  background-color: #f5f5f5;
+  scrollbar-width: thin;
+  scrollbar-color: #3a3a3a transparent;
 }
 
 #chat-container::-webkit-scrollbar {
-  width: 12px;
-  background-color: #f5f5f5;
+  width: 10px;
+}
+
+#chat-container::-webkit-scrollbar-track {
+  background: transparent;
 }
 
 #chat-container::-webkit-scrollbar-thumb {
   border-radius: 10px;
-  -webkit-box-shadow: inset 0 0 6px rgba(0, 0, 0, 0.3);
-  background-color: #555;
+  background-color: #333;
+  border: 3px solid transparent;
+  background-clip: content-box;
+}
+
+#chat-container::-webkit-scrollbar-thumb:hover {
+  background-color: #4a4a4a;
+  background-clip: content-box;
 }
 
 .wrapper {
   width: 100%;
-  padding: 15px;
+  padding: 18px 15px;
+  border-bottom: 1px solid var(--border);
+  animation: fadeInUp 0.35s ease both;
 }
 
 .bot {
-  background: #1b1b1b;
+  background: var(--surface-bot);
+}
+
+@keyframes fadeInUp {
+  from {
+    opacity: 0;
+    transform: translateY(6px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 
 .chat {
   width: 100%;
-  max-width: 1280px;
+  max-width: 820px;
   margin: 0 auto;
 
   display: flex;
   flex-direction: row;
-  align-items: center;
-  gap: 10px;
+  align-items: flex-start;
+  gap: 14px;
 }
 
 .profile {
   width: 36px;
   height: 36px;
-  border-radius: 5px;
+  flex-shrink: 0;
+  border-radius: 8px;
 
-  background: #5436da;
+  background: var(--user);
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
 
   display: flex;
   justify-content: center;
@@ -114,41 +155,35 @@ header img {
 }
 
 .bot .profile {
-  background: #10a37f;
+  background: var(--accent);
 }
 
 .bot .message {
-  font-family: 'Courier New', Courier, monospace;
+  font-family: ui-monospace, 'SF Mono', 'Cascadia Code', Menlo, Consolas, monospace;
 }
 
 .profile img {
-  width: 60%;
-  height: 60%;
+  width: 58%;
+  height: 58%;
   object-fit: contain;
 }
 
 .message {
   flex: 1;
+  padding-top: 6px;
 
-  color: #dcdcdc;
-  font-size: 16px;
+  color: var(--text);
+  font-size: 15.5px;
+  line-height: 1.65;
 
   max-width: 100%;
-  overflow-x: scroll;
+  overflow-x: auto;
+  white-space: pre-wrap;
+  word-wrap: break-word;
 
-  /*
-   * white space refers to any spaces, tabs, or newline characters that are used to format the CSS code
-   * specifies how white space within an element should be handled. It is similar to the "pre" value, which tells the browser to treat all white space as significant and to preserve it exactly as it appears in the source code.
-   * The pre-wrap value allows the browser to wrap long lines of text onto multiple lines if necessary.
-   * The default value for the white-space property in CSS is "normal". This tells the browser to collapse multiple white space characters into a single space, and to wrap text onto multiple lines as needed to fit within its container.
-  */
-  /* white-space: pre-wrap; */
-
-  -ms-overflow-style: none;
   scrollbar-width: none;
 }
 
-/* hides scrollbar */
 .message::-webkit-scrollbar {
   display: none;
 }
@@ -159,39 +194,82 @@ header img {
 
 form {
   width: 100%;
-  max-width: 1280px;
-  margin: 0 auto;
-  padding: 10px;
-  background: #000;
-  border: 1px solid #fff;
+  max-width: 820px;
+  margin: 0 auto 1.1rem;
+  padding: 10px 10px 10px 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 16px;
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4);
 
   display: flex;
   flex-direction: row;
   align-items: flex-end;
   gap: 10px;
+  transition: border-color 0.2s ease, box-shadow 0.2s ease;
+}
+
+form:focus-within {
+  border-color: var(--accent-soft);
+  box-shadow: 0 8px 30px rgba(0, 0, 0, 0.4), 0 0 0 3px var(--accent-soft);
 }
 
 textarea {
   width: 100%;
 
-  color: #fff;
-  font-size: 14px;
+  color: var(--text);
+  font-size: 15px;
+  line-height: 1.5;
 
-  padding: 10px;
+  padding: 8px 0;
   background: transparent;
-  border-radius: 5px;
   border: none;
   outline: none;
+  resize: none;
+}
+
+textarea::placeholder {
+  color: var(--text-muted);
 }
 
 button {
   outline: 0;
   border: 0;
   cursor: pointer;
-  background: transparent;
+  background: var(--accent);
+  border-radius: 10px;
+  width: 42px;
+  height: 42px;
+  flex-shrink: 0;
+
+  display: flex;
+  align-items: center;
+  justify-content: center;
+
+  transition: transform 0.15s ease, opacity 0.2s ease, background 0.2s ease;
+}
+
+button:hover {
+  opacity: 0.92;
+  transform: translateY(-1px);
+}
+
+button:active {
+  transform: translateY(0) scale(0.96);
 }
 
 form img {
-  width: 30px;
-  height: 30px;
+  width: 20px;
+  height: 20px;
+}
+
+@media (max-width: 600px) {
+  .chat,
+  form {
+    max-width: 100%;
+  }
+  form {
+    margin: 0 10px 0.8rem;
+    width: auto;
+  }
 }

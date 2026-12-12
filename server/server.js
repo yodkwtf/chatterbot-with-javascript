@@ -1,14 +1,11 @@
-import * as dotenv from 'dotenv';
+import 'dotenv/config';
 import express from 'express';
 import cors from 'cors';
-import { Configuration, OpenAIApi } from 'openai';
-dotenv.config();
+import { GoogleGenAI } from '@google/genai';
 
-// Create an instance of the OpenAI API
-const configuration = new Configuration({
-  apiKey: process.env.OPENAI_API_KEY,
-});
-const openai = new OpenAIApi(configuration);
+// Create an instance of the Google Gemini API client.
+// Get a free API key at https://aistudio.google.com/app/apikey
+const ai = new GoogleGenAI({ apiKey: process.env.GEMINI_API_KEY });
 
 // Create an instance of express
 const app = express();
@@ -17,36 +14,43 @@ const app = express();
 app.use(express.json());
 app.use(cors());
 
-// Create a route
-app.get('/', async (req, res) => {
+const ROUTES = ['/', '/api'];
+
+// Health-check route
+app.get(ROUTES, async (req, res) => {
   res.status(200).send({
     message: 'Hello from ChatterBot!',
   });
 });
 
-// Make a request to the OpenAI API
-app.post('/', async (req, res) => {
+// Make a request to the Gemini API
+app.post(ROUTES, async (req, res) => {
   try {
     const prompt = req.body.prompt;
-    const response = await openai.createCompletion({
-      model: 'text-davinci-003',
-      prompt: `${prompt}`,
-      temperature: 0,
-      max_tokens: 3000,
-      top_p: 1,
-      frequency_penalty: 0.5,
-      presence_penalty: 0,
+
+    const response = await ai.models.generateContent({
+      model: 'gemini-3.5-flash-lite',
+      contents: prompt,
     });
+
     res.status(200).send({
-      message: response.data.choices[0].text,
+      message: response.text,
     });
   } catch (error) {
-    res.status(500).send(error || 'Something went wrong');
     console.log(error);
+    res.status(500).send(error?.message || 'Something went wrong');
   }
 });
 
-// Start the server
-app.listen(process.env.PORT, () => {
-  console.log(`Server running on port http://localhost:${process.env.PORT}`);
-});
+// Start a listening server only for local dev
+const isServerless =
+  process.env.NETLIFY || process.env.AWS_LAMBDA_FUNCTION_NAME;
+
+if (!isServerless) {
+  const PORT = process.env.PORT || 5000;
+  app.listen(PORT, () => {
+    console.log(`Server running on http://localhost:${PORT}`);
+  });
+}
+
+export default app;

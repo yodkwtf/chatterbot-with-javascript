@@ -1,6 +1,8 @@
 import bot from './assets/bot.svg';
 import user from './assets/user.svg';
 
+const SERVER_URL = import.meta.env.VITE_SERVER_URL || 'http://localhost:5000';
+
 const form = document.querySelector('form');
 const chatContainer = document.querySelector('#chat-container');
 
@@ -85,7 +87,7 @@ const handleSubmit = async (e) => {
   loader(botMessageContainer);
 
   // get bot's response from server
-  const response = await fetch('https://chatterbot-dk.onrender.com', {
+  const response = await fetch(SERVER_URL, {
     method: 'POST',
     headers: {
       'Content-Type': 'application/json',
