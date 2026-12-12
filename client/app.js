@@ -1,7 +1,11 @@
 import bot from './assets/bot.svg';
 import user from './assets/user.svg';
+import { marked } from 'marked';
+import DOMPurify from 'dompurify';
 
 const SERVER_URL = import.meta.env.VITE_SERVER_URL || 'http://localhost:5000';
+
+const renderMarkdown = (text) => DOMPurify.sanitize(marked.parse(text));
 
 const form = document.querySelector('form');
 const chatContainer = document.querySelector('#chat-container');
@@ -35,16 +39,21 @@ const generateUniqueID = () => {
   return `id-${timestamp}-${random}`;
 };
 
-// to show message letter by letter
+// reveal the reply progressively, re-rendering the markdown each step
 const typeMessage = (message, element) => {
-  const letters = message.split('');
   element.innerHTML = '';
+  let index = 0;
+  const step = 2; // characters revealed per tick
 
-  letters.forEach((letter, index) => {
-    setTimeout(() => {
-      element.innerHTML += letter === '\n' ? '<br>' : letter;
-    }, 25 * index);
-  });
+  const typing = setInterval(() => {
+    index = Math.min(index + step, message.length);
+    element.innerHTML = renderMarkdown(message.slice(0, index));
+    chatContainer.scrollTop = chatContainer.scrollHeight;
+
+    if (index >= message.length) {
+      clearInterval(typing);
+    }
+  }, 15);
 };
 
 // how to create a random number in javascript
