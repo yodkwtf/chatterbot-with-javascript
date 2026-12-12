@@ -178,7 +178,7 @@ header img {
 
   max-width: 100%;
   overflow-x: auto;
-  white-space: pre-wrap;
+  white-space: normal;
   word-wrap: break-word;
 
   scrollbar-width: none;
