@@ -123,8 +123,9 @@ const handleSubmit = async (e) => {
 
 //# EVENT LISTENERS
 form.addEventListener('submit', handleSubmit);
-form.addEventListener('keyup', (e) => {
-  if (e.keyCode === 13) {
+form.addEventListener('keydown', (e) => {
+  if (e.key === 'Enter' && !e.shiftKey) {
+    e.preventDefault();
     handleSubmit(e);
   }
 });
